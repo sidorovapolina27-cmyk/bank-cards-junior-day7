@@ -15,6 +15,8 @@ public interface CardRepository extends JpaRepository<Card, Long> {
 
     List<Card> findAllByOrderByCreatedAtDescIdDesc();
 
+    List<Card> findByStatusAndValidToBefore(CardStatus status, LocalDate date);
+
     /**
      * Карты клиента, истекающие в течение заданного периода,
      * включая «живые» статусы (NEW, ACTIVE, BLOCKED), по возрастанию validTo.

@@ -29,4 +29,5 @@ public class CardDto {
     private final LocalDate createdDate;
     private final String cardDesign;
     private final String currencyCode;
+    private final Long reissuedFromId;
 }

@@ -62,3 +62,19 @@ databaseChangeLog:
         - sqlFile:
             path: 08-seed-default-limits.sql
             relativeToChangelogFile: true
+
+  - changeSet:
+      id: 009-reissued-from
+      author: card-display-team
+      changes:
+        - sqlFile:
+            path: 09-reissued-from.sql
+            relativeToChangelogFile: true
+
+  - changeSet:
+      id: 010-shedlock
+      author: card-display-team
+      changes:
+        - sqlFile:
+            path: 10-shedlock.sql
+            relativeToChangelogFile: true

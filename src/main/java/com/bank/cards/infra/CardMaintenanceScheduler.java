@@ -1,8 +1,10 @@
 package com.bank.cards.infra;
 
 import com.bank.cards.card.CardService;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
@@ -19,8 +21,13 @@ public class CardMaintenanceScheduler {
         this.cardService = cardService;
     }
 
-    // TODO: реализуйте в рамках задания 7.5 — периодический запуск
-    //  expireOverdueCards с аннотациями @Scheduled и @SchedulerLock
+    @Scheduled(fixedDelayString = "${cards.expire-interval-ms:60000}",
+            initialDelayString = "${cards.expire-initial-delay-ms:60000}")
+    @SchedulerLock(name = "expireCards", lockAtMostFor = "PT5M", lockAtLeastFor = "PT10S")
     public void expireCardsPeriodically() {
+        int expired = cardService.expireOverdueCards();
+        if (expired > 0) {
+            log.info("Переведено в статус EXPIRED карт: {}", expired);
+        }
     }
 }

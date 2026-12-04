@@ -1,0 +1,1 @@
+ALTER TABLE cards ADD COLUMN reissued_from_id BIGINT REFERENCES cards (id);

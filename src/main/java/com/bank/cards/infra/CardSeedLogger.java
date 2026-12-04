@@ -45,7 +45,8 @@ public class CardSeedLogger implements ApplicationRunner {
                     card.getProductName(),
                     card.getCreatedAt() == null ? null : card.getCreatedAt().toLocalDate(),
                     card.getCardDesign(),
-                    card.getCurrencyCode()
+                    card.getCurrencyCode(),
+                    card.getReissuedFromId()
             );
             log.info("Сид-карта: {}", dto);
         }

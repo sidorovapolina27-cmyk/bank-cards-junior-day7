@@ -1,5 +1,6 @@
 package com.bank.cards.card;
 
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,13 +20,30 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class CreateCardRequest {
 
+    @NotNull
     private Long clientId;
+
+    @NotBlank
+    @Pattern(regexp = "\\d{16}", message = "pan должен состоять ровно из 16 цифр")
     private String pan;
+
+    @NotBlank
     private String cardHolderName;
+
+    @NotNull
     private CardType cardType;
+
+    @NotNull
     private PaymentSystem paymentSystem;
+
+    @PastOrPresent
     private LocalDate validFrom;
+
+    @Future
     private LocalDate validTo;
+
+    @NotBlank
     private String productName;
+
     private String currencyCode;
 }

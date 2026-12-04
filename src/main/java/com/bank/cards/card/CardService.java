@@ -2,6 +2,7 @@ package com.bank.cards.card;
 
 import com.bank.cards.client.ClientNotFoundException;
 import com.bank.cards.client.ClientRepository;
+import com.bank.cards.infra.CardNumberGenerator;
 import com.bank.cards.limit.CardLimit;
 import com.bank.cards.limit.CardLimitRepository;
 import com.bank.cards.limit.CreateLimitRequest;
@@ -34,6 +35,7 @@ public class CardService {
     private final CardMapper cardMapper;
     private final TransactionMapper transactionMapper;
     private final LimitMapper limitMapper;
+    private final CardNumberGenerator cardNumberGenerator;
 
     public CardService(CardRepository cardRepository,
                        ClientRepository clientRepository,
@@ -41,7 +43,7 @@ public class CardService {
                        CardLimitRepository cardLimitRepository,
                        CardMapper cardMapper,
                        TransactionMapper transactionMapper,
-                       LimitMapper limitMapper) {
+                       LimitMapper limitMapper, CardNumberGenerator cardNumberGenerator) {
         this.cardRepository = cardRepository;
         this.clientRepository = clientRepository;
         this.transactionRepository = transactionRepository;
@@ -49,6 +51,7 @@ public class CardService {
         this.cardMapper = cardMapper;
         this.transactionMapper = transactionMapper;
         this.limitMapper = limitMapper;
+        this.cardNumberGenerator = cardNumberGenerator;
     }
 
     public CardDto getCard(long id) {
@@ -186,7 +189,35 @@ public class CardService {
         cardRepository.save(card);
     }
 
-    /** Валюта: переданная клиентом либо дефолт по платёжной системе. */
+    public CardDto blockCard(long id) {
+        Card card = requireCard(id);
+        if (card.getStatus() != CardStatus.ACTIVE) {
+            throw new CardOperationException(
+                    "Разрешен перевод только при статусе: ACTIVE, текущий статус: " + card.getStatus());
+        }
+        card.setStatus(CardStatus.BLOCKED);
+        return cardMapper.toDto(cardRepository.save(card));
+    }
+
+    public CardDto unblockCard(long id) {
+        Card card = requireCard(id);
+        if (card.getStatus() != CardStatus.BLOCKED) {
+            throw new CardOperationException(
+                    "Разрешен перевод только при статусе: BLOCKED, текущий статус: " + card.getStatus());
+        }
+        card.setStatus(CardStatus.ACTIVE);
+        return cardMapper.toDto(cardRepository.save(card));
+    }
+
+    public int expireOverdueCards() {
+        List<Card> overdue = cardRepository.findByStatusAndValidToBefore(CardStatus.ACTIVE, LocalDate.now());
+        for (Card card : overdue) {
+            card.setStatus(CardStatus.EXPIRED);
+        }
+        cardRepository.saveAll(overdue);
+        return overdue.size();
+    }
+
     private String resolveCurrency(String requested, PaymentSystem paymentSystem) {
         if (requested != null && !requested.isBlank()) {
             return requested;
@@ -198,8 +229,34 @@ public class CardService {
         };
     }
 
-    private void requireCard(long cardId) {
-        cardRepository.findById(cardId)
+    private Card requireCard(long cardId) {
+        return cardRepository.findById(cardId)
                 .orElseThrow(() -> new CardNotFoundException(cardId));
+    }
+
+    public CardDto reissueCard(long id) {
+        Card oldCard = requireCard(id);
+        if (oldCard.getStatus() == CardStatus.CLOSED) {
+            throw new CardOperationException("Закрытая карта " + id + " не подлежит перевыпуску");
+        }
+
+        Card newCard = new Card();
+        newCard.setClientId(oldCard.getClientId());
+        newCard.setPan(cardNumberGenerator.generateNewPan(oldCard.getPaymentSystem()));
+        newCard.setCardHolderName(oldCard.getCardHolderName());
+        newCard.setCardType(oldCard.getCardType());
+        newCard.setPaymentSystem(oldCard.getPaymentSystem());
+        newCard.setValidFrom(LocalDate.now());
+        newCard.setValidTo(LocalDate.now().plusYears(4));
+        newCard.setProductName(oldCard.getProductName());
+        newCard.setCardDesign(oldCard.getCardDesign());
+        newCard.setCurrencyCode(oldCard.getCurrencyCode());
+        newCard.setReissuedFromId(oldCard.getId());
+        newCard.setStatus(CardStatus.NEW);
+        newCard.setCreatedAt(LocalDateTime.now());
+
+        oldCard.setStatus(CardStatus.CLOSED);
+        cardRepository.save(oldCard);
+        return cardMapper.toDto(cardRepository.save(newCard));
     }
 }

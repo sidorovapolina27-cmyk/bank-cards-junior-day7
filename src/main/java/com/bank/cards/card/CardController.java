@@ -3,6 +3,7 @@ package com.bank.cards.card;
 import com.bank.cards.limit.CreateLimitRequest;
 import com.bank.cards.limit.LimitDto;
 import com.bank.cards.transaction.TransactionDto;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 public class CardController {
@@ -106,9 +108,31 @@ public class CardController {
 
     @PostMapping("/api/cards")
     @ResponseStatus(HttpStatus.CREATED)
-    public CardDto createCard(@RequestBody CreateCardRequest request) {
+    public CardDto createCard(@Valid @RequestBody CreateCardRequest request) {
         return cardService.createCard(request);
     }
+
+    @PostMapping("/api/cards/{id}/block")
+    public CardDto blockCard(@PathVariable long id) {
+        return cardService.blockCard(id);
+    }
+
+    @PostMapping("/api/cards/{id}/unblock")
+    public CardDto unblockCard(@PathVariable long id) {
+        return cardService.unblockCard(id);
+    }
+
+    @PostMapping("/api/cards/{id}/reissue")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CardDto reissueCard(@PathVariable long id) {
+        return cardService.reissueCard(id);
+    }
+
+    @PostMapping("/api/cards/maintenance/expire-cards")
+    public Map<String, Integer> expireOverdueCards() {
+        return Map.of("expired", cardService.expireOverdueCards());
+    }
+
 
     @PutMapping("/api/cards/{id}")
     public CardDto updateCard(@PathVariable long id, @RequestBody UpdateCardRequest request) {

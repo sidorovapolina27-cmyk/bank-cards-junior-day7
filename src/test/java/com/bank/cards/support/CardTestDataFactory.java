@@ -53,7 +53,8 @@ public final class CardTestDataFactory {
                 "Карта Классическая",
                 LocalDate.of(2024, 3, 1),
                 "Синяя классика",
-                "RUB"
+                "RUB",
+                null
         );
     }
 

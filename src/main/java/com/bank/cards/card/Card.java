@@ -77,6 +77,10 @@ public class Card {
     @Column(name = "currency_code", nullable = false, length = 3)
     private String currencyCode;
 
+    /** Перевыпущенная карта (cards.id), если есть. */
+    @Column(name = "reissued_from_id")
+    private Long reissuedFromId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 }
