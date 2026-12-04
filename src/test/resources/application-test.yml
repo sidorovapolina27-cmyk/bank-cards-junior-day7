@@ -1,0 +1,4 @@
+# Фоновый шедулер в тестах не запускаем: первый запуск через час.
+cards:
+  expire-interval-ms: 3600000
+  expire-initial-delay-ms: 3600000
